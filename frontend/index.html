@@ -1,0 +1,150 @@
+
+   <!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cinema Showtimes</title>
+  <style>
+  body {
+    font-family: Arial, sans-serif;
+    padding: 20px;
+    background: linear-gradient(to right, #f9f9f9, #e0e0e0);
+  }
+
+  h2, h3 {
+    color: #333;
+  }
+
+  table, th, td {
+    border: 1px solid #ccc;
+    border-collapse: collapse;
+    padding: 8px;
+    background-color: #fff;
+  }
+
+  input[type="text"] {
+    width: 300px;
+    padding: 8px;
+    margin-bottom: 10px;
+    border: 1px solid #aaa;
+    border-radius: 4px;
+  }
+
+  button {
+    padding: 8px 12px;
+    margin: 5px;
+    border: none;
+    border-radius: 4px;
+    background-color: #007BFF;
+    color: white;
+    cursor: pointer;
+    font-weight: bold;
+  }
+
+  button:hover {
+    background-color: #0056b3;
+  }
+
+  button[type="button"] {
+    background-color: #6c757d;
+  }
+
+  button[type="button"]:hover {
+    background-color: #5a6268;
+  }
+
+  th {
+    background-color: #f2f2f2;
+  }
+</style>
+</head>
+<body class="there">
+  <a href="styles" src="trying.css"></a>
+  <h2>🎬 Cinema Showtimes</h2>
+
+  <form id="showtimeForm">
+    <input type="hidden" id="showtimeId">
+    <label>Movie Title:</label><br>
+    <input type="text" id="movieTitle" required><br>
+    <button type="submit">Save</button>
+    <button type="button" onclick="resetForm()">Cancel</button>
+  </form>
+
+  <h3>📋 All Showtimes</h3>
+  <table id="showtimesTable">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Movie Title</th>
+        <th>Created At</th>
+        <th>Updated At</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+
+  <script>
+    const API_URL = 'http://localhost:3000/api/showtimes';
+
+    async function fetchShowtimes() {
+      const res = await fetch(API_URL);
+      const data = await res.json();
+      const tbody = document.querySelector('#showtimesTable tbody');
+      tbody.innerHTML = '';
+      data.forEach(show => {
+        tbody.innerHTML += `
+          <tr>
+            <td>${show.id}</td>
+            <td>${show.movie_title}</td>
+            <td>${new Date(show.created_at).toLocaleString()}</td>
+            <td>${new Date(show.updated_at).toLocaleString()}</td>
+            <td>
+              <button onclick="editShowtime(${show.id}, '${show.movie_title.replace(/'/g, "\\'")}')">Edit</button>
+              <button onclick="deleteShowtime(${show.id})">Delete</button>
+            </td>
+          </tr>
+        `;
+      });
+    }
+
+    async function createOrUpdateShowtime(e) {
+      e.preventDefault();
+      const id = document.getElementById('showtimeId').value;
+      const title = document.getElementById('movieTitle').value;
+
+      const method = id ? 'PUT' : 'POST';
+      const url = id ? `${API_URL}/${id}` : API_URL;
+
+      await fetch(url, {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ movie_title: title })
+      });
+
+      resetForm();
+      fetchShowtimes();
+    }
+
+    window.editShowtime = function(id, title) {
+      document.getElementById('showtimeId').value = id;
+      document.getElementById('movieTitle').value = title;
+    };
+
+    window.deleteShowtime = async function(id) {
+      await fetch(`${API_URL}/${id}`, { method: 'DELETE' });
+      fetchShowtimes();
+    };
+
+    window.resetForm = function() {
+      document.getElementById('showtimeId').value = '';
+      document.getElementById('movieTitle').value = '';
+    };
+
+    document.getElementById('showtimeForm').addEventListener('submit', createOrUpdateShowtime);
+    fetchShowtimes();
+  </script>
+  <script src="C:\Users\DELL\Pictures\CAMPUS CINEMA\frontend\app.js"></script>
+</body>
+</html>
